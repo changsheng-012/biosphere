@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BioSphere · Twin worlds</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="engine.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <svg class="sprite" aria-hidden="true">
+    <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 2.8c-1 .4-1 1-1 2M12 17h.01"/></symbol>
+    <symbol id="i-save" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 5v6h6M4 11a8 8 0 1 1 2 7"/></symbol>
+    <symbol id="i-step" viewBox="0 0 24 24"><path d="m5 5 10 7L5 19zM19 5v14"/></symbol>
+    <symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M4 6h2c5 0 6 12 12 12h2m-3-3 3 3-3 3M4 18h2q2 0 4-3m4-6q1-3 4-3h2m-3-3 3 3-3 3"/></symbol>
+  </svg>
+  <header><div class="wrap row">
+    <div class="brand"><svg viewBox="0 0 40 40" width="38" height="38" fill="none" stroke="#8bf6c1" stroke-width="1.7" aria-hidden="true">
+      <circle cx="20" cy="20" r="16"/><ellipse cx="20" cy="20" rx="8" ry="17" transform="rotate(42 20 20)"/><ellipse cx="20" cy="20" rx="8" ry="17" transform="rotate(-42 20 20)"/><circle cx="20" cy="20" r="3" fill="#8bf6c1"/></svg>
+      BioSphere</div>
+    <div class="buttons"><button id="help"><svg><use href="#i-help"/></svg>How it works</button>
+    <button id="download" class="outline"><svg><use href="#i-save"/></svg>Export CSV</button></div>
+  </div></header>
+  <main class="wrap">
+    <section class="intro row">
+      <div><h1>Twin worlds</h1><p>Same starting conditions. Two ways to place the food.</p></div>
+      <form class="buttons" id="settings">
+        <label>Seed<input type="number" id="seed" min="0" max="999999" value="42" required></label>
+        <button id="shuffle" type="button" class="square" title="Try a new seed" aria-label="Try a new seed"><svg><use href="#i-shuffle"/></svg></button>
+        <label>Pellets<input type="number" id="food" min="0" max="400" value="144" required></label>
+        <button class="outline">Apply</button>
+      </form>
+    </section>
+    <div class="worlds">
+      <article>
+        <div class="row cap"><h2><span class="id">A</span>Scattered</h2><span class="live" id="aActive"></span></div>
+        <canvas id="left" width="1080" height="660" aria-label="World A, food spread across the field"></canvas>
+        <div class="row stats"><span>Total points <b id="aPoints"></b></span><span>Pellets left <b id="aFood"></b></span></div>
+      </article>
+      <article>
+        <div class="row cap"><h2><span class="id">B</span>Clustered</h2><span class="live" id="bActive"></span></div>
+        <canvas id="right" width="1080" height="660" aria-label="World B, food concentrated in four patches"></canvas>
+        <div class="row stats"><span>Total points <b id="bPoints"></b></span><span>Pellets left <b id="bFood"></b></span></div>
+      </article>
+    </div>
+    <div class="legend row"><span><i></i>Circle</span><span><i></i>Pellet</span><span><i></i>Reference marker</span><label><input id="trails" type="checkbox" checked> Motion trails</label></div>
+    <section class="controls">
+      <div class="row actions">
+        <div class="buttons"><button id="play" class="primary">▶ Play</button>
+          <button class="square" id="step" title="Advance one step" aria-label="Advance one step"><svg><use href="#i-step"/></svg></button>
+          <button class="square" id="reset" title="Back to start" aria-label="Back to start"><svg><use href="#i-reset"/></svg></button>
+          <select aria-label="Playback speed" id="speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select>
+        </div>
+        <output id="time" for="seek"></output>
+      </div>
+      <input id="seek" type="range" min="0" max="180" value="0" aria-label="Simulation step">
+      <div class="row compare"><h2>Active circles</h2><p id="difference"></p></div>
+      <svg id="plot" viewBox="0 0 1000 65" preserveAspectRatio="none" role="img" aria-label="Number of active circles over the entire experiment. Solid mint for A and dashed blue for B.">
+        <path d="M0 5H1000M0 32H1000M0 60H1000" stroke="#203845"/>
+        <path id="lineA" stroke="#81efbc"/><path id="lineB" stroke="#86bbff" stroke-dasharray="6 4"/>
+        <path id="cursor" stroke="#ffffff" opacity=".8"/>
+      </svg>
+      <div class="axis"><span>0</span><span>45</span><span>90</span><span>135</span><span>180</span></div>
+    </section>
+    <footer class="row"><span id="scenario"></span><span>Fictional rules · Educational simulation</span></footer>
+  </main>
+  <dialog id="guide" aria-labelledby="guideHead">
+    <h2 id="guideHead">How to compare the worlds</h2>
+    <p>Each run starts with 24 circles and four purple diamonds. The seed fixes their starting positions and motion. The only difference between the two worlds is where the same number of pellets land.</p>
+    <p>Each active circle spends a point on an empty step or picks up one nearby pellet for up to 20 points. It stops at zero. Diamonds follow their own paths without consuming anything.</p>
+    <h3>Try a prediction</h3>
+    <p>With seed 42 and 144 pellets, compare steps 119 and 180. Does the side with more active circles stay ahead?</p>
+    <p>The chart previews all 180 steps. The solid mint line tracks A and the dashed blue line tracks B. Drag the timeline to inspect a moment. Export CSV includes the entire run.</p>
+    <p>This is a toy model for learning Java and comparing algorithms. The points have no physical units.</p>
+    <button id="dismiss" class="primary">Back to simulation</button>
+  </dialog>
+</body>
+</html>

@@ -1,0 +1,6 @@
+# Type, name, starting points
+Bacteria, Jade, 100
+Bacteria, Mint, 85
+Bacteria, Leaf, 95
+Bacteria, Fern, 70
+Virus, Diamond, 50
