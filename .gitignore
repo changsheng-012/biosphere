@@ -1,0 +1,13 @@
+out/
+build/
+target/
+*.class
+*.jar
+*.log
+*.iml
+.idea/
+.vscode/
+lab_report.txt
+setup.txt
+*.csv
+.DS_Store
